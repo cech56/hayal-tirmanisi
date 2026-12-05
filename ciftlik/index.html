@@ -117,6 +117,26 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .mgzone{position:absolute;top:0;bottom:0;background:#3f9d3f;opacity:.75}
 .mgneedle{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#c0392b;border-radius:3px}
 @media (prefers-reduced-motion:reduce){.toast,.sheet,.card{animation:none}}
+/* yatay ekran (telefon yan) */
+@media (orientation:landscape) and (max-height:560px){
+ #hud{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
+ #mini{width:86px;height:86px;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(10px,env(safe-area-inset-right,0px))}
+ #phoneBtn{top:calc(env(safe-area-inset-top,0px) + 102px);width:86px;font-size:12.5px;padding:6px 0}
+ #hud .chip{font-size:13px;padding:5px 10px}
+ #hQuest{max-width:min(46vw,460px);font-size:12.5px}
+ #alerts{max-width:min(40vw,360px)}
+ #toasts{top:calc(env(safe-area-inset-top,0px) + 10px);width:min(34vw,330px);left:auto;right:calc(max(10px,env(safe-area-inset-right,0px)) + 100px);transform:none}
+ #toasts .toast{font-size:13px}
+ #trHud{top:calc(env(safe-area-inset-top,0px) + 50px)}
+ #toolBtn{top:calc(env(safe-area-inset-top,0px) + 92px)}
+ #act{bottom:calc(env(safe-area-inset-bottom,0px) + 16px);right:max(18px,env(safe-area-inset-right,0px))}
+ #joy{top:calc(100% - 86px - env(safe-area-inset-bottom,0px));left:max(84px,calc(env(safe-area-inset-left,0px) + 74px))}
+ .sheet{left:auto;right:0;top:0;bottom:0;margin:0;width:min(470px,54vw);max-width:none;max-height:none;border-radius:20px 0 0 20px;padding-right:env(safe-area-inset-right,0px)}
+ .card{left:auto;right:max(12px,env(safe-area-inset-right,0px));width:min(420px,46vw);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);max-height:calc(100vh - 110px);overflow:auto}
+ #modal{padding:8px}
+ .mbox{max-width:min(620px,92vw);max-height:94vh;padding:14px 18px}
+ .mbox h2{font-size:19px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -3405,7 +3425,7 @@ function updateGuide(dt,t){if(window.__noGuide){BEACON.visible=false;$('qarrow')
   const u=BEACON.userData;u.ar.position.y=3.1+Math.sin(t*3)*.25;u.st.position.y=u.ar.position.y+.75;u.ar.rotation.y+=dt*2;const k=(t*1.2)%1;u.ring.scale.setScalar(.6+k*1.2);u.ring.material.opacity=.85*(1-k);
   _qv.set(w[0],gy+2,w[1]).project(camera);let x=_qv.x,y=_qv.y;const behind=_qv.z>1;if(behind){x=-x;y=-y}
   const off=behind||Math.abs(x)>.88||Math.abs(y)>.82;if(!off||d<6){el.style.display='none';return}
-  const a=Math.atan2(y,x),m=Math.max(Math.abs(Math.cos(a))/.8,Math.abs(Math.sin(a))/(Math.sin(a)>0?.5:.62));const sx=Math.cos(a)/m,sy=Math.sin(a)/m;
+  const a=Math.atan2(y,x),m=Math.max(Math.abs(Math.cos(a))/.8,Math.abs(Math.sin(a))/(Math.sin(a)>0?.5:(innerWidth>innerHeight?.4:.62)));const sx=Math.cos(a)/m,sy=Math.sin(a)/m;
   el.style.display='block';el.style.left=((sx+1)/2*innerWidth)+'px';el.style.top=((1-sy)/2*innerHeight)+'px';el.querySelector('b').style.transform=`rotate(${-a}rad)`;el.querySelector('span').textContent=Math.round(d)+' m'}
 
 /* =====================================================================
