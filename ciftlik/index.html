@@ -356,13 +356,15 @@ function inBld(x,z,pad=.4){for(const b of BLD)if(x>b[0]-pad&&x<b[1]+pad&&z>b[2]-
 function inField(x,z,p=0){return x>FIELD.x0-p&&x<FIELD.x1+p&&z>FIELD.z0-p&&z<FIELD.z1+p}
 const YLEN=[0];for(let i=1;i<YROAD.length;i++)YLEN.push(YLEN[i-1]+Math.hypot(YROAD[i][0]-YROAD[i-1][0],YROAD[i][1]-YROAD[i-1][1]));
 function yRoad(x,z){let bd=1e9,bt=0;for(let i=1;i<YROAD.length;i++){const [ax,az]=YROAD[i-1],[bx,bz]=YROAD[i];const dx=bx-ax,dz=bz-az,L2=dx*dx+dz*dz;const t=clamp(((x-ax)*dx+(z-az)*dz)/L2,0,1);const d=Math.hypot(x-ax-dx*t,z-az-dz*t);if(d<bd){bd=d;bt=(YLEN[i-1]+t*Math.sqrt(L2))/YLEN[YLEN.length-1]}}return [bd,bt]}
+const FROAD=[[-10.4,80],[-10.4,150],[2,176],[34,194],[80,204],[150,206]];
+function froadD(x,z){let m=1e9;for(let i=1;i<FROAD.length;i++)m=Math.min(m,segDist(x,z,FROAD[i-1][0],FROAD[i-1][1],FROAD[i][0],FROAD[i][1]));return m}
 function getH(x,z){const r=Math.hypot(x,z*1.1-8);let m=smooth(62,130,r);
   const dv=Math.min(Math.hypot(x-VC.x,(z-VC.z)*.9)-46,segDist(x,z,-9,40,-10,44)-12);m*=smooth(0,30,dv)*smooth(0,45,townD(x,z));
   let h=m*(fbm(x*.018+3,z*.018+7)*30+1);
   const [rd,rt]=yRoad(x,z);const wr=1-smooth(3.5,13,rd);if(wr>0)h=lerp(h,YH*smooth(.12,.93,rt),wr);
-  const wp=1-smooth(22,44,Math.hypot(x-YC.x,(z-YC.z)*1.15));if(wp>0)h=lerp(h,YH,wp);return h}
+  const wp=1-smooth(22,44,Math.hypot(x-YC.x,(z-YC.z)*1.15));if(wp>0)h=lerp(h,YH,wp);if(z>78){const fr=1-smooth(4,16,froadD(x,z));if(fr>0)h=lerp(h,0,fr)}return h}
 const POND={x:8,z:-41,r:6};
-const TWN={AV:-10.5,CZ:109+TOFF,x0:-69,x1:59,z0:84+TOFF,z1:151+TOFF};const STOPS=[[-5.6,26],[-10.5+4.6,93+TOFF]];
+const TWN={AV:-10.5,CZ:109+TOFF,x0:-69,x1:59,z0:84+TOFF,z1:171+TOFF};const STOPS=[[-4.4,27],[-4.6,119.4]];
 const inTown=(x,z,p=0)=>x>TWN.x0-p&&x<TWN.x1+p&&z>TWN.z0+2-p&&z<TWN.z1+p;
 function townD(x,z){const dx=Math.max(TWN.x0-x,0,x-TWN.x1),dz=Math.max(TWN.z0-z,0,z-TWN.z1);return Math.hypot(dx,dz)}
 function wild(x,z){return !(x>0&&x<26&&z>88&&z<110)&&townD(x,z)>6&&Math.hypot(x-POND.x,z-POND.z)>POND.r+3&&Math.hypot(x-VC.x,z-VC.z)>40&&!(x>14&&x<38&&z>38&&z<60)&&Math.hypot(x-YC.x,z-YC.z)>32&&yRoad(x,z)[0]>5}
@@ -893,12 +895,12 @@ function acUnits(o,y0,fl,g){const F=TFRONT(o);for(let f=0;f<fl;f++)if(Math.rando
  const bk=TMat('wood');for(const [x,z,r] of[[-5,116,0],[1,116,0],[-5,119.5,0],[1,119.5,0]]){part(G.box,bk,1.4,.08,.45,x,.5,z,g,0,r,0);part(G.box,M('#2f2f2f'),.08,.45,.45,x-.6,.25,z,g);part(G.box,M('#2f2f2f'),.08,.45,.45,x+.6,.25,z,g)}
  for(const [x,z] of[[TWN.AV-4.2,95],[TWN.AV+4.2,100],[TWN.AV-4.2,121],[TWN.AV+4.2,125],[-30,105],[-18,113.4],[16,104.6],[30,113.4],[-38,113.2]]){part(G.cyl,M('#5b4030'),.12,2.2,.12,x,1.1,z,g);part(new THREE.IcosahedronGeometry(1,1),M('#4f8a2e',.9,{flatShading:true}),1.1,1.2,1.1,x,2.8,z,g);part(G.cyl,M('#7a6a55'),.5,.12,.5,x,.07,z,g);addCol(x-.2,z-.2,x+.2,z+.2,3)}
  // otobüs durakları (dolmuş): köy ve şehir
- const stopShelter=(g,x,z,ry)=>{part(G.box,M('#3a6ea5',.5,{metalness:.3}),.1,2.3,2.6,x,1.15,z,g);part(G.box,M('#3a6ea5',.5,{metalness:.3}),1.4,.1,2.8,x+Math.cos(ry)*.6,2.35,z,g);part(G.box,TMat('wood'),.45,.08,2.2,x+Math.cos(ry)*.35,.55,z,g);
-   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.2,.4),newMat({map:signTex(['DOLMUŞ'],'#ffd21f',1,'#1a1a1a'),side:THREE.DoubleSide}));sg.position.set(x+Math.cos(ry)*.06,2.05,z);sg.rotation.y=Math.PI/2;g.add(sg);addCol(x-.1,z-1.3,x+.1,z+1.3,2.3)};stopShelter(g,STOPS[1][0],STOPS[1][1]-TOFF,Math.PI);
+ const stopShelter=(g,x,z,ry,lbl)=>{part(G.box,M('#3a6ea5',.5,{metalness:.3}),.1,2.3,2.6,x,1.15,z,g);part(G.box,M('#3a6ea5',.5,{metalness:.3}),1.4,.1,2.8,x+Math.cos(ry)*.6,2.35,z,g);part(G.box,TMat('wood'),.45,.08,2.2,x+Math.cos(ry)*.35,.55,z,g);
+   const sm=newMat({map:signTex(['🚌 '+(lbl||'DOLMUŞ')],'#ffd21f',1,'#1a1a1a'),side:THREE.DoubleSide});const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.2,.45),sm);sg.position.set(x+Math.cos(ry)*.06,1.95,z);sg.rotation.y=Math.PI/2;g.add(sg);const top=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.55),sm);top.position.set(x+Math.cos(ry)*.6,2.75,z);top.rotation.y=Math.PI/2;g.add(top);part(G.box,M('#1a1a1a'),.06,.6,2.7,x+Math.cos(ry)*.6,2.75,z,g);addCol(x-.1,z-1.3,x+.1,z+1.3,2.3)};stopShelter(g,STOPS[1][0],STOPS[1][1]-TOFF,Math.PI,'KÖY DOLMUŞU');
  g.position.z+=TOFF;TWN.stopShelter=stopShelter}
 for(let i=_tc0;i<COL.length;i++){COL[i].z0+=TOFF;COL[i].z1+=TOFF}for(let i=_tb0;i<BLD.length;i++){BLD[i][2]+=TOFF;BLD[i][3]+=TOFF}
 for(const o of[...SHOPS,...APTS]){o.z0+=TOFF;o.z1+=TOFF;if(o.door)o.door[1]+=TOFF}TWN.z0+=TOFF;TWN.z1+=TOFF;TWN.CZ+=TOFF;TWN.clock[2]+=TOFF;
-{const g0=new THREE.Group();scene.add(g0);TWN.stopShelter(g0,STOPS[0][0],STOPS[0][1],0)}
+{const g0=new THREE.Group();scene.add(g0);TWN.stopShelter(g0,STOPS[0][0],STOPS[0][1],Math.PI,'ŞEHİR DOLMUŞU')}
 
 /* ================= YOLLAR, TABELALAR, ŞEHİR KAPISI, OTO GALERİ, OTOPARK ================= */
 const cityT=()=>(S.cityName||'Özdemir'),villT=()=>(S.villName||'Bizim Yayla');let CITY=cityT().toLocaleUpperCase('tr'),VILL=villT().toLocaleUpperCase('tr');
@@ -1033,12 +1035,12 @@ const APTS2=[{id:'cinar2',ad:'Kardelen Apartmanı',x0:-52,x1:-40,z0:170.5,z1:179
    const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.55),newMat({map:signTex([o.ad.replace('Apartmanı','Apt.').toLocaleUpperCase('tr')],'#26466d',1,'#f4f1ea'),side:THREE.DoubleSide}));sg.position.set((o.x0+o.x1)/2,3.5,o.z0-.1);sg.rotation.y=Math.PI;g.add(sg);
    o.door=[(o.x0+o.x1)/2,o.z0-2];part(G.box,sw,o.x1-o.x0+2,.08,1.6,(o.x0+o.x1)/2,.09,o.z0-.8,g)}
  // çevre yolunun dışında ağaç sırası (yumuşak geçiş)
- for(let x=-74;x<64;x+=9){const z=184+Math.sin(x)*1.5;part(G.cyl,M('#5b4030'),.12,2,.12,x,getH(x,z)+1,z,g);part(new THREE.IcosahedronGeometry(1,1),M('#4f8a2e',.9,{flatShading:true}),1.3,1.4,1.3,x,getH(x,z)+2.9,z,g)}
+ for(let x=-74;x<64;x+=9){if(x>12&&x<46)continue;const z=184+Math.sin(x)*1.5;part(G.cyl,M('#5b4030'),.12,2,.12,x,getH(x,z)+1,z,g);part(new THREE.IcosahedronGeometry(1,1),M('#4f8a2e',.9,{flatShading:true}),1.3,1.4,1.3,x,getH(x,z)+2.9,z,g)}
 }
 APTS.push(...APTS2);
 /* ---- oto yıkama yeri (benzinlikte) ve süt fabrikası ---- */
 const WASH={x0:39.3,x1:44.7,z0:118.6,z1:125.2,cx:42,cz:121.9};
-const FACT={x0:6,x1:22,z0:93,z1:107,bay:[4.2,104]};
+const FACT={x0:26,x1:42,z0:184,z1:198,bay:[24.2,193]};
 {const g=new THREE.Group();scene.add(g);const fr=M('#2e86de',.4,{metalness:.4}),wh=M('#f4f4f0',.5);
  for(const x of[WASH.x0,WASH.x1]){part(G.box,fr,.25,3.6,WASH.z1-WASH.z0,x,1.8,WASH.cz,g);addCol(x-.15,WASH.z0,x+.15,WASH.z1,3.6)}part(G.box,wh,WASH.x1-WASH.x0+.4,.3,WASH.z1-WASH.z0,WASH.cx,3.75,WASH.cz,g);
  part(G.box,newMat({color:'#6a7a86',roughness:.3}),WASH.x1-WASH.x0-.3,.04,WASH.z1-WASH.z0,WASH.cx,.06,WASH.cz,g);
@@ -1051,8 +1053,8 @@ const FACT={x0:6,x1:22,z0:93,z1:107,bay:[4.2,104]};
  const s2=new THREE.Mesh(new THREE.PlaneGeometry(9,1.2),nameSign(()=>[[CITY+' SÜT FABRİKASI'],'#2e6fb5','#ffffff',9,1.2,{glow:1}]));s2.position.set(o.x0-.08,4.8,cz+2);s2.rotation.y=-Math.PI/2;g.add(s2);winMats.push(s2.material);
  const s3=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),bigSign(['🥛 SÜT KABUL'],'#f2c014','#1a1a1a',2.4,.6));s3.position.set(o.x0-.08,3.9,o.bay[1]);s3.rotation.y=-Math.PI/2;g.add(s3);
  // bağlantı yolu ve tabela
- ribbon([[-7.4,100],[o.x0-1.5,100],[o.x0-1.5,o.bay[1]]],5,newMat({map:roadTex('asf'),roughness:.95}),.07,6);
- const b=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.8),bigSign(['SÜT FABRİKASI ➜',['Süt kabul · Tanker girişi',.5]],'#1d4fa3','#ffffff',2.6,.8,{border:'#ffffff'}));b.position.set(-6.4,2.5,97.5);b.rotation.y=Math.PI;g.add(b);part(G.cyl,M('#8a8d92',.4,{metalness:.6}),.06,2.5,.06,-6.4,1.25,97.6,g)}
+ ribbon([[o.x0-1.5,166.5],[o.x0-1.5,o.bay[1]+2]],5,newMat({map:roadTex('asf'),roughness:.95}),.07,6);
+ const b=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.8),bigSign(['SÜT FABRİKASI ➜',['Süt kabul · Tanker girişi',.5]],'#1d4fa3','#ffffff',2.6,.8,{border:'#ffffff'}));b.position.set(o.x0+1.5,2.5,165.6);b.rotation.y=0;g.add(b);part(G.cyl,M('#8a8d92',.4,{metalness:.6}),.06,2.5,.06,o.x0+1.5,1.25,165.5,g)}
 /* ---- kasap ve hayvan pazarı (şehrin güney ucu) ---- */
 const KASAP={x0:43,x1:53,z0:171,z1:179,face:'n',col:'#f3e6e0',fl:1};
 const HPZ={x0:-16,x1:6,z0:171,z1:180,gate:-5};
@@ -1694,7 +1696,7 @@ function updatePlayer(dt,t){
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   const mx=rx*ix+fx*iy,mz=rz*ix+fz*iy;
   const target=m*(run?5.8:2.9)*(S.carry?.85:1)*(S.buffDay===S.day?1.15:1);PL.spd=lerp(PL.spd,target,Math.min(1,dt*(target>PL.spd?6:10)));
-  if(m>.05){PL.h=angLerp(PL.h,Math.atan2(mz,mx),Math.min(1,dt*11));const mm=Math.hypot(mx,mz);let nx=PL.x+mx/mm*PL.spd*dt,nz=PL.z+mz/mm*PL.spd*dt;[nx,nz]=collide(nx,nz,.33,COL);const L=Math.hypot(nx,nz-10);if(L>182){nx*=182/L}PL.x=nx;PL.z=nz}
+  if(m>.05){PL.h=angLerp(PL.h,Math.atan2(mz,mx),Math.min(1,dt*11));const mm=Math.hypot(mx,mz);let nx=PL.x+mx/mm*PL.spd*dt,nz=PL.z+mz/mm*PL.spd*dt;[nx,nz]=collide(nx,nz,.33,COL);const L=Math.hypot(nx,nz-10);if(L>235){nx*=235/L}PL.x=nx;PL.z=nz}
   else if(PL.spd>.05){let nx=PL.x+Math.cos(PL.h)*PL.spd*dt,nz=PL.z+Math.sin(PL.h)*PL.spd*dt;[nx,nz]=collide(nx,nz,.33,COL);PL.x=nx;PL.z=nz}
   PL.R.g.position.set(PL.x,getH(PL.x,PL.z),PL.z);PL.R.g.rotation.y=-PL.h;
   let pose=PL.halayT>0?'halay':PL.act?PL.act.pose:(S.carry?(S.carry.k==='tahil'?'sack':'bale'):'');
@@ -2385,7 +2387,7 @@ function driveUpdate(dt,t){
   TR.steer=lerp(TR.steer,ix*.55,Math.min(1,dt*5));T.h+=TR.v/2.1*Math.tan(TR.steer)*dt;
   let nx=T.x+Math.cos(T.h)*TR.v*dt,nz=T.z+Math.sin(T.h)*TR.v*dt;const [cx,cz]=collide(nx,nz,1.2,COL);const fx=cx+Math.cos(T.h)*1.3,fz=cz+Math.sin(T.h)*1.3;const [fx2,fz2]=collide(fx,fz,.9,COL);
   let ax=cx+(fx2-fx),az=cz+(fz2-fz);const bx=ax-Math.cos(T.h)*1.6,bz=az-Math.sin(T.h)*1.6;const [bx2,bz2]=collide(bx,bz,.9,COL);ax+=bx2-bx;az+=bz2-bz;
-  if(Math.hypot(ax-nx,az-nz)>.02)TR.v*=.6;const L=Math.hypot(ax,az-10);if(L>182){ax*=182/L}T.x=ax;T.z=az;
+  if(Math.hypot(ax-nx,az-nz)>.02)TR.v*=.6;const L=Math.hypot(ax,az-10);if(L>235){ax*=235/L}T.x=ax;T.z=az;
   TR.spin+=TR.v*dt;for(const w of TR.rear)w.sp.rotation.z=-TR.spin/w.r;for(const w of TR.front){w.sp.rotation.z=-TR.spin/w.r;w.st.rotation.y=-TR.steer}
   TR.g.position.set(T.x,getH(T.x,T.z),T.z);TR.g.rotation.y=-T.h;TR.g.children[0].position.y=1.1+Math.sin(t*40)*.006*(Math.abs(TR.v)>.1?2:1);
   if(Math.abs(TR.v)>.4){const lx=-Math.sin(T.h),lz=Math.cos(T.h);for(const lat of[-.9,0,.9]){const i=cellAt(T.x-Math.cos(T.h)*2+lx*lat,T.z-Math.sin(T.h)*2+lz*lat);if(i>=0)workCell(i)}}
@@ -2661,7 +2663,7 @@ function rideUpdate(dt,t){const a=PL.ride;if(!a||!a._v){PL.ride=null;return}cons
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);const mx=rx*ix+fx*iy,mz=rz*ix+fz*iy;
   const tgt=m*(run?8.5:3.2);PL.rspd=lerp(PL.rspd,tgt,Math.min(1,dt*(tgt>PL.rspd?2.5:4)));
   if(m>.05)PL.h=angLerp(PL.h,Math.atan2(mz,mx),Math.min(1,dt*4));
-  let nx=PL.x+Math.cos(PL.h)*PL.rspd*dt,nz=PL.z+Math.sin(PL.h)*PL.rspd*dt;[nx,nz]=collide(nx,nz,.7,COL);const L=Math.hypot(nx,nz-10);if(L>182){nx*=182/L}PL.x=nx;PL.z=nz;
+  let nx=PL.x+Math.cos(PL.h)*PL.rspd*dt,nz=PL.z+Math.sin(PL.h)*PL.rspd*dt;[nx,nz]=collide(nx,nz,.7,COL);const L=Math.hypot(nx,nz-10);if(L>235){nx*=235/L}PL.x=nx;PL.z=nz;
   a.x=PL.x;a.z=PL.z;a._v.h=PL.h;const gy=getH(PL.x,PL.z);R.g.position.set(PL.x,gy,PL.z);R.g.rotation.y=-PL.h;R.g.visible=true;
   if(R.gl)glAnim(R,dt,PL.rspd>5?'Gallop':PL.rspd>.2?'Walk':'Idle',PL.rspd>5?clamp(PL.rspd/8,.8,1.3):PL.rspd>.2?clamp(PL.rspd/2.2,.7,1.5):1);
   else{a._v.ph+=dt*PL.rspd*3;const sw=PL.rspd>.2?Math.sin(a._v.ph)*.6:0;R.legs.forEach((l,i)=>l.rotation.z=(i===0||i===3)?sw:-sw)}
@@ -3003,7 +3005,7 @@ function mkBus(){const g=new THREE.Group();g.userData.dyn=1;const yb=M('#f2c014'
   for(const [x,z] of[[1.7,1],[1.7,-1],[-1.7,1],[-1.7,-1]])part(G.cyl,bk,.42,.3,.42,x,.42,z,g,Math.PI/2);
   const sg=new THREE.Mesh(new THREE.PlaneGeometry(1.4,.35),newMat({map:signTex(['ŞEHİR - ÇİFTLİK'],'#1a1a1a',1,'#ffd21f')}));sg.position.set(2.63,2.3,0);sg.rotation.y=Math.PI/2;g.add(sg);part(G.box,M('#1a1a1a'),.06,.4,1.5,2.6,2.3,0,g);
   g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);return g}
-{const a=mkBus();a.position.set(-2.6,getH(-2.6,24),24);a.rotation.y=Math.PI/2;const b=mkBus();b.position.set(TWN.AV+1.6,0,91+TOFF);b.rotation.y=-Math.PI/2;BUSM.push(a,b);addCol(-3.7,21.4,-1.5,26.6,2.4);addCol(TWN.AV+.5,88.4+TOFF,TWN.AV+2.7,93.6+TOFF,2.4)}
+{const a=mkBus();a.position.set(-6.5,getH(-6.5,27),27);a.rotation.y=-Math.PI/2;const b=mkBus();b.position.set(-6.6,0,119.4);b.rotation.y=Math.PI/2;BUSM.push(a,b);addCol(-7.6,24.3,-5.4,29.7,2.4);addCol(-7.7,116.7,-5.5,122.1,2.4)}
 function rideBus(to){if(!canPay(DOLMUS))return;S.money-=DOLMUS;S.stats.dolmus++;const f=$('fade');f.style.opacity='1';f.style.pointerEvents='auto';play('click');
   setTimeout(()=>{const [x,z]=STOPS[to];PL.x=x+(to?-1.2:1.4);PL.z=z+(to?0:-1.5);PL.h=to?Math.PI/2:-Math.PI/2;S.t+=(12/60)/24;if(S.t>=1)S.t-=.999;cam.yaw=Math.atan2(-Math.cos(PL.h),-Math.sin(PL.h));
     f.style.opacity='0';f.style.pointerEvents='none';toast(to?'🚌 Şehre vardın! Bakkal, manav, market seni bekler.':'🚌 Çiftliğe döndün.');refresh()},900)}
@@ -3068,7 +3070,7 @@ function townTick(prevT){if(S.dag&&crossed(prevT,8)){let n=0,m=0;for(const id in
 
 /* --- eylemler ve telefon --- */
 function townActions(C,px,pz){
-  for(let i=0;i<2;i++){const [x,z]=STOPS[i];const d=Math.hypot(px-x,pz-z);if(d<2.8)C(d,2.8,{i:'🚌',l:`Dolmuşa bin → ${i?'Çiftlik':'Şehir'} (${DOLMUS}₺)`,dis:S.money<DOLMUS,run:()=>rideBus(1-i)},-1.2)}
+  for(let i=0;i<2;i++){const [x,z]=STOPS[i];const d=Math.min(Math.hypot(px-x,pz-z),Math.hypot(px-BUSM[i].position.x,pz-BUSM[i].position.z)-1);if(d<3)C(d,3,{i:'🚌',l:`Dolmuşa bin → ${i?'Çiftlik':'Şehir'} (${DOLMUS}₺)`,dis:S.money<DOLMUS,run:()=>rideBus(1-i)},-1.2)}
   if(townD(px,pz)>8)return;
   for(const o of SHOPS){const F=TFRONT(o);const x=F.x+F.nx*1.6,z=F.z+F.nz*1.6;const d=Math.hypot(px-x,pz-z);if(d<(o.big?4:2.6))C(d,o.big?4:2.6,{i:o.e,l:`${o.ad}`,run:()=>shopModal(o)},-.2)}
   for(const o of APTS){const d=Math.hypot(px-o.door[0],pz-o.door[1]);if(d>2.4)continue;const s=S.subs[o.id];
@@ -3151,7 +3153,7 @@ function carDrive(dt,t){const c=PL.carD,D=CARDEF[c.k],m=CARM.get(c.id);let ix=jo
   for(let s=0;s<steps;s++){const sd=dt/steps;c.h+=CARV.v/2.7*Math.tan(CARV.steer)*sd;let nx=c.x+Math.cos(c.h)*CARV.v*sd,nz=c.z+Math.sin(c.h)*CARV.v*sd;
     const pts=[0,1.5,-1.5].map(o=>[nx+Math.cos(c.h)*o,nz+Math.sin(c.h)*o]);let ax=0,az=0;for(const [px,pz] of pts){const [qx,qz]=collide(px,pz,.95,COL);ax+=qx-px;az+=qz-pz}
     for(const o of CARS){const [ox,oz]=[o.g.position.x,o.g.position.z];const d=Math.hypot(nx-ox,nz-oz);if(d<2.6&&d>1e-3){ax+=(nx-ox)/d*(2.6-d);az+=(nz-oz)/d*(2.6-d)}}
-    if(Math.hypot(ax,az)>.03){hit=true}nx+=ax;nz+=az;const L=Math.hypot(nx,nz-10);if(L>182){nx*=182/L}c.x=nx;c.z=nz}
+    if(Math.hypot(ax,az)>.03){hit=true}nx+=ax;nz+=az;const L=Math.hypot(nx,nz-10);if(L>235){nx*=235/L}c.x=nx;c.z=nz}
   if(hit&&Math.abs(CARV.v)>2){if(Math.abs(CARV.v)>9){nz(.25,.25,{f:300});toast('💥 Dikkat! Çarptın.')}CARV.v*=.35}
   const gy=getH(c.x,c.z),fy=getH(c.x+Math.cos(c.h)*1.4,c.z+Math.sin(c.h)*1.4),by=getH(c.x-Math.cos(c.h)*1.4,c.z-Math.sin(c.h)*1.4);
   m.g.position.set(c.x,gy,c.z);m.g.rotation.y=-c.h;m.g.children[0].rotation.z=Math.atan2(fy-by,2.8)+clamp(-(CARV.v-(CARV.pv||0))/dt*.004,-.04,.04);m.g.children[0].rotation.x=clamp(CARV.steer*CARV.v*.012,-.06,.06);CARV.pv=CARV.v;
@@ -3465,7 +3467,7 @@ function updateTravel(dt,t){KUL.g.visible=!!S.dog;if(S.dog)kulPlate();townVis();
    ===================================================================== */
 const ZB=92;ray.layers.enableAll();sun.shadow.camera.layers.enableAll();
 addCol(-400,ZB-.4,400,ZB+.4,60,'zone');
-const ALWAYS=new Set([sky,stars,GROUND,PL.R.g,PRC.im,PRC.sm,CUT.bus,BEACON,sun.target]);
+const ALWAYS=new Set([sky,stars,GROUND,PL.R.g,PRC.im,PRC.sm,CUT.bus,sun.target]);scene.remove(BEACON);
 const _zb=new THREE.Box3();
 function zoneOf(o){if(ALWAYS.has(o)||o.isLight||o.isCamera)return 0;if(o===WB.drops)return 2;if(o.userData.c)return o.userData.c[1]>=ZB?2:1;
   if(o.userData.forceZone)return o.userData.forceZone;const p=o.position;if(!o.userData._static&&o.matrixAutoUpdate!==false&&(p.x||p.z))return p.z>=ZB?2:1;
@@ -3478,7 +3480,7 @@ function zoneTick(dt,force){zoneT+=dt;if(zoneT<.5&&!force)return;zoneT=0;
   const z=CUT.on&&!CUT.done?CUT.from:(PL.z>=ZB?2:1);if(z!==curZone){curZone=z;camera.layers.set(0);camera.layers.enable(z)}}
 for(const m of TOWNM)m.visible=true;townVis=()=>{};
 // iki taraf için ayrı, uzayıp giden yollar
-{const asf=newMat({map:roadTex('asf'),roughness:.95});const rf=ribbon([[-10.3,80],[-10.4,96],[-10.5,140],[-10.5,330]],5.4,asf,.05,6);rf.userData._static=1;rf.userData._zf=1;
+{const asf=newMat({map:roadTex('asf'),roughness:.95});const rf=ribbon([[-10.3,80],...FROAD.slice(1)],5.4,asf,.05,6);rf.userData._static=1;rf.userData._zf=1;
  const rt=ribbon([[-10.5,116],[-10.4,96],[-10.3,60],[-10.3,-120]],5.4,asf,.05,6);rt.userData._static=1;rt.userData._zf=2}
 for(const c of CARS)c.g.userData.forceZone=2;
 // araçla geçiş noktaları
