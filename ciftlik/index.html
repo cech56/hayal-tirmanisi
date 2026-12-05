@@ -3437,7 +3437,7 @@ function dogTarget(){const now=performance.now()/1000,pd=Math.hypot(PL.x-KUL.x,P
 function callDog(){DOG.follow=performance.now()/1000+45;play('bark',DOG.x,DOG.z);toast(`📣 "${S.dog.n}, gel oğlum!" Koşarak geliyor.`)}
 /* --- şehir uzaktan görünmesin --- */
 const TOWNM=scene.children.filter(o=>o.isMesh&&o.userData.town);let townShown=true;
-function townVis(){const show=townD(PL.x,PL.z)<58||CUT.on&&CUT.to===1;if(show===townShown)return;townShown=show;for(const m of TOWNM)m.visible=show}
+let townVis=function(){const show=townD(PL.x,PL.z)<58||CUT.on&&CUT.to===1;if(show===townShown)return;townShown=show;for(const m of TOWNM)m.visible=show}
 /* --- dolmuş yolculuğu sahnesi --- */
 const CUT={on:0,t:0,to:0,bus:null,fade:0};
 {const b=mkBus();b.visible=false;CUT.bus=b}
@@ -3447,7 +3447,7 @@ rideBus=function(to){if(CUT.on||!canPay(DOLMUS))return;S.money-=DOLMUS;S.stats.d
   if(to===1){CUT.x=-9.1;CUT.z=82;CUT.h=Math.PI/2}else{CUT.x=-11.8;CUT.z=108;CUT.h=-Math.PI/2}
   b.position.set(CUT.x,getH(CUT.x,CUT.z),CUT.z);b.rotation.y=-CUT.h;CUT.save={x:PL.x,z:PL.z,h:PL.h,d:cam.dist,p:cam.pitch};PL.R.g.visible=false;PL.act=null;
   cam.dist=10;cam.pitch=.2;cam.yaw=CUT.h+(to===1?-2.3:2.3);cam.lastLook=performance.now()+1e9;cam.cur.set(0,0,0);toast(to?'🚌 Dolmuş şehre doğru yola çıktı...':'🚌 Dolmuş çiftliğe doğru yola çıktı...')};
-function cutTick(dt){if(!CUT.on)return;const f=$('fade');CUT.t+=dt;
+let cutTick=function(dt){if(!CUT.on)return;const f=$('fade');CUT.t+=dt;
   if(!CUT.done){const v=Math.min(9,CUT.t*6);CUT.z+=Math.sin(CUT.h)*v*dt;CUT.x+=Math.cos(CUT.h)*v*dt;CUT.bus.position.set(CUT.x,getH(CUT.x,CUT.z)+Math.abs(Math.sin(CUT.t*14))*.02,CUT.z);
     PL.x=CUT.x+Math.cos(CUT.h)*1.5;PL.z=CUT.z+Math.sin(CUT.h)*1.5;cam.yaw+=dt*.12*(CUT.to?1:-1);cam.lastLook=performance.now()+1e9;
     const k=Math.max(0,(CUT.t-1.3)/.9);f.style.transition='none';f.style.opacity=String(Math.min(1,k));f.style.pointerEvents='auto';
@@ -3460,6 +3460,49 @@ const _findAction2=findAction;findAction=function(){if(CUT.on)return null;return
 function travelActions(C,px,pz){if(!S.dog||!DOG.R||PL.carD)return;const dd=Math.hypot(DOG.x-px,DOG.z-pz),pk=Math.hypot(px-KUL.x,pz-KUL.z);
   if(dd>9&&pk<60&&!(DOG.follow>performance.now()/1000))C(0,1,{i:'📣',l:`${S.dog.n}'ı çağır`,run:callDog},3.2)}
 function updateTravel(dt,t){KUL.g.visible=!!S.dog;if(S.dog)kulPlate();townVis();cutTick(dt)}
+/* =====================================================================
+   İKİ AYRI DÜNYA: çiftlik/köy (katman 1) ve şehir (katman 2). Aradaki yol kapalı.
+   ===================================================================== */
+const ZB=92;ray.layers.enableAll();sun.shadow.camera.layers.enableAll();
+addCol(-400,ZB-.4,400,ZB+.4,60,'zone');
+const ALWAYS=new Set([sky,stars,GROUND,PL.R.g,PRC.im,PRC.sm,CUT.bus,BEACON,sun.target]);
+const _zb=new THREE.Box3();
+function zoneOf(o){if(ALWAYS.has(o)||o.isLight||o.isCamera)return 0;if(o===WB.drops)return 2;if(o.userData.c)return o.userData.c[1]>=ZB?2:1;
+  const p=o.position;if(!o.userData._fixed&&(p.x||p.z))return p.z>=ZB?2:1;
+  if(o.userData._zf===undefined){_zb.setFromObject(o);if(_zb.isEmpty())o.userData._zf=0;else{const lo=_zb.min.z,hi=_zb.max.z;o.userData._zf=(lo<ZB-2&&hi>ZB+2)?0:((lo+hi)/2>=ZB?2:1)}o.userData._fixed=1}
+  return o.userData._zf}
+function setZoneLayer(o,k){if(o.userData._zl===k)return;o.userData._zl=k;o.traverse(c=>c.layers.set(k))}
+let zoneT=9,curZone=0;
+function zoneTick(dt,force){zoneT+=dt;if(zoneT<.5&&!force)return;zoneT=0;
+  for(const o of scene.children)setZoneLayer(o,zoneOf(o));
+  const z=CUT.on&&!CUT.done?CUT.from:(PL.z>=ZB?2:1);if(z!==curZone){curZone=z;camera.layers.set(0);camera.layers.enable(z)}}
+for(const m of TOWNM)m.visible=true;townVis=()=>{};
+// yol sonu: bariyer ve tabela (çiftlik tarafı)
+{const g=new THREE.Group();const z=88.6;for(let i=0;i<5;i++)part(G.box,M(i%2?'#ffffff':'#d01818',.6),1.2,.25,.12,-12.9+i*1.2,1.05,z,g);for(const x of[-13.6,-7.4])part(G.box,M('#3a3d42',.5),.14,1.2,.14,x,.6,z,g);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(3.2,1),bigSign(['ŞEHRE YOL',['Yayalar 🚌 dolmuşla · Araçlar burada "Şehre git"',.42]],'#1d4fa3','#ffffff',3.2,1,{border:'#ffffff'}));m.position.set(-10.4,2.1,z-.08);m.rotation.y=Math.PI;g.add(m);
+ for(const x of[-11.8,-9])part(G.cyl,M('#8a8d92',.4,{metalness:.6}),.05,1.6,.05,x,.8,z,g);g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g);g.userData.dyn=1;g.position.set(0,0,0);g.userData._zf=1;g.userData._fixed=1}
+// araçla geçiş noktaları
+const TP_F=[-10.4,85.5],TP_T=[-10.5,111.5];
+function carTravel(c,to){if(CUT.on)return;const D=CARDEF[c.k];CUT.on=1;CUT.t=0;CUT.to=to;CUT.from=to?1:2;CUT.done=0;CUT.veh=c;CARV.v=0;
+  if(to===1){c.x=-10.4;c.z=84;c.h=Math.PI/2}else{c.x=-10.5;c.z=110;c.h=-Math.PI/2}c.tx=undefined;CUT.x=c.x;CUT.z=c.z;CUT.h=c.h;
+  CUT.save={d:cam.dist,p:cam.pitch};cam.dist=D.truck?14:9;cam.pitch=.2;cam.yaw=CUT.h+(to===1?-2.3:2.3);cam.lastLook=performance.now()+1e9;cam.cur.set(0,0,0);
+  toast(to?`🛣️ ${D.ad} ile ${cityT()} yoluna çıktın...`:`🛣️ ${D.ad} ile çiftliğe dönüyorsun...`);zoneTick(0,true)}
+const _rideBus1=rideBus;rideBus=function(to){if(CUT.on)return;_rideBus1(to);if(CUT.on){CUT.from=to?1:2;CUT.veh=null;BUSM[to?0:1].visible=false;zoneTick(0,true)}};
+cutTick=function(dt){if(!CUT.on)return;const f=$('fade');CUT.t+=dt;const V=CUT.veh;
+  if(!CUT.done){const v=Math.min(V?11:9,CUT.t*6);CUT.z+=Math.sin(CUT.h)*v*dt;CUT.x+=Math.cos(CUT.h)*v*dt;
+    if(V){V.x=CUT.x;V.z=CUT.z;V.h=CUT.h;const m=CARM.get(V.id);m.g.position.set(V.x,getH(V.x,V.z),V.z);m.g.rotation.y=-V.h;if(CARDEF[V.k].truck)truckFollow(V,m);for(const w of m.g.userData.wh)w.w.rotation.z-=v*dt/CARDEF[V.k].wr}
+    else CUT.bus.position.set(CUT.x,getH(CUT.x,CUT.z)+Math.abs(Math.sin(CUT.t*14))*.02,CUT.z);
+    PL.x=CUT.x;PL.z=CUT.z;cam.yaw+=dt*.12*(CUT.to?1:-1);cam.lastLook=performance.now()+1e9;
+    const k=Math.max(0,(CUT.t-1.3)/.9);f.style.transition='none';f.style.opacity=String(Math.min(1,k));f.style.pointerEvents='auto';
+    if(CUT.t>=2.25){CUT.done=1;CUT.t=0;const to=CUT.to;S.t+=(14/60)/24;if(S.t>=1)S.t-=.999;
+      if(V){if(to){V.x=-11.6;V.z=120;V.h=Math.PI/2}else{V.x=-9.4;V.z=80;V.h=-Math.PI/2}V.tx=undefined;const m=CARM.get(V.id);m.g.position.set(V.x,getH(V.x,V.z),V.z);m.g.rotation.y=-V.h;if(CARDEF[V.k].truck)truckFollow(V,m,true);PL.x=V.x;PL.z=V.z;PL.h=V.h}
+      else{const [x,z]=STOPS[to];PL.x=x+(to?-1.2:1.4);PL.z=z+(to?0:-1.5);PL.h=to?Math.PI/2:-Math.PI/2;CUT.bus.visible=false;PL.R.g.visible=true;for(const b of BUSM)b.visible=true}
+      cam.dist=CUT.save.d;cam.pitch=CUT.save.p;cam.yaw=Math.atan2(-Math.cos(PL.h),-Math.sin(PL.h));cam.cur.set(0,0,0);cam.lastLook=0;zoneTick(0,true);refresh()}}
+  else{const k=Math.min(1,CUT.t/.7);f.style.opacity=String(1-k);if(k>=1){f.style.pointerEvents='none';f.style.opacity='0';f.style.transition='';CUT.on=0;CUT.veh=null;toast(CUT.to?`🏙️ ${cityT()}'e vardın! Bakkal, manav, market seni bekler.`:'🏡 Çiftliğe döndün.')}}};
+const _findAction3=findAction;findAction=function(){if(CUT.on)return null;
+  if(PL.carD&&Math.abs(CARV.v)<3){const c=PL.carD;if(Math.hypot(c.x-TP_F[0],c.z-TP_F[1])<5)return {i:'🛣️',l:`${cityT()}'e git (araçla)`,run:()=>carTravel(c,1)};if(Math.hypot(c.x-TP_T[0],c.z-TP_T[1])<5)return {i:'🛣️',l:'Çiftliğe dön (araçla)',run:()=>carTravel(c,0)}}
+  return _findAction3()};
+const _updateTravel0=updateTravel;updateTravel=function(dt,t){_updateTravel0(dt,t);zoneTick(dt)};
 /* ================= döngü ================= */
 let shT=0,last=performance.now(),hudT=0,saveT=0,sepT=0,miniT=0,actT=0,fpsT=0,fpsN=0,slow=0;
 function frame(now){
