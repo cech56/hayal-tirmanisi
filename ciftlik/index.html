@@ -266,12 +266,12 @@ function save(){if(window.__nosave)return;
 
 /* ================= three kurulumu ================= */
 const MOBILE=matchMedia('(pointer:coarse)').matches;
-if(S.gfx===undefined)S.gfx=MOBILE?1:(S.quality===0?0:2);
+if(S.gfx===undefined)S.gfx=MOBILE?0:(S.quality===0?0:2);if(MOBILE&&!S.gfxv){S.gfxv=1;if(S.gfx===1)S.gfx=0}
 let GROUND=null,GRASSMAT=null;const GFX=S.gfx,HQ=GFX>0; // 2: yüksek, 1: orta, 0: düşük
 function newMat(o={}){if(GFX>=2)return new THREE.MeshStandardMaterial(o);const p=Object.assign({},o);delete p.roughness;delete p.metalness;delete p.envMapIntensity;return new THREE.MeshLambertMaterial(p)}
 const renderer=new THREE.WebGLRenderer({antialias:GFX===2,powerPreference:'high-performance'});
 renderer.domElement.id='gl';
-const MAXPR=Math.min(devicePixelRatio||1,GFX===2?2:GFX===1?(MOBILE?1.15:1.5):1),MINPR=Math.min(1,devicePixelRatio||1);let curPR=MAXPR;
+const MAXPR=Math.min(devicePixelRatio||1,GFX===2?2:GFX===1?(MOBILE?1.15:1.5):1),MINPR=MOBILE?.7:Math.min(1,devicePixelRatio||1);let curPR=MAXPR;
 renderer.setPixelRatio(curPR);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -280,7 +280,7 @@ renderer.shadowMap.enabled=HQ;renderer.shadowMap.type=THREE.PCFShadowMap;rendere
 document.body.prepend(renderer.domElement);
 const cv=renderer.domElement;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,900);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,MOBILE?520:900);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const MAXANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 
@@ -389,7 +389,7 @@ const inTown=(x,z,p=0)=>x>TWN.x0-p&&x<TWN.x1+p&&z>TWN.z0+2-p&&z<TWN.z1+p;
 function townD(x,z){const dx=Math.max(TWN.x0-x,0,x-TWN.x1),dz=Math.max(TWN.z0-z,0,z-TWN.z1);return Math.hypot(dx,dz)}
 function wild(x,z){return !(x>0&&x<26&&z>88&&z<110)&&townD(x,z)>6&&Math.hypot(x-POND.x,z-POND.z)>POND.r+3&&Math.hypot(x-VC.x,z-VC.z)>40&&!(x>14&&x<38&&z>38&&z<60)&&Math.hypot(x-YC.x,z-YC.z)>32&&yRoad(x,z)[0]>5}
 {
-  const SZ=560,SEG=140,geo=new THREE.PlaneGeometry(SZ,SZ,SEG,SEG);geo.rotateX(-Math.PI/2);
+  const SZ=560,SEG=MOBILE?100:140,geo=new THREE.PlaneGeometry(SZ,SZ,SEG,SEG);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position,col=[];const c=new THREE.Color(),g1=new THREE.Color('#5f9238'),g2=new THREE.Color('#86b04c'),g3=new THREE.Color('#4a7a2e'),dirt=new THREE.Color('#8a6a45'),dirt2=new THREE.Color('#a88a60'),dry=new THREE.Color('#a3ac58'),soil=new THREE.Color('#6e5136');
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);const y=getH(x,z);pos.setY(i,y);
@@ -747,7 +747,7 @@ const mandSign=new THREE.Group();
  for(let i=0;i<14;i++){const a=rand(6.3),r=rand(24,34);const x=YC.x+Math.cos(a)*r,z=YC.z+Math.sin(a)*r*.85;if(yRoad(x,z)[0]<6)continue;const g=new THREE.Group();part(G.cyl,M('#4a3a2a'),.18,1.6,.18,0,.8,0,g);for(let k=0;k<4;k++)part(G.cone,M('#2c4a2a',.9,{flatShading:true}),1.4-k*.28,1.5,1.4-k*.28,0,1.6+k*.9,0,g);g.position.set(x,yg(x,z)-.1,z);g.scale.setScalar(rand(1,1.5));g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g)}}
 
 /* ================= rüzgarlı çimen ve buğday ================= */
-const GRASS=[];const GRASS_D=[34,48,70];
+const GRASS=[];const GRASS_D=[MOBILE?28:34,48,70];
 function cullGrass(px,pz){const D=GRASS_D[GFX];for(const g of GRASS){const c=g.userData.c;g.visible=Math.abs(c[0]-px)<D&&Math.abs(c[1]-pz)<D}}
 const windU={value:0};
 function windMat(){const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true});m.onBeforeCompile=sh=>{sh.uniforms.uT=windU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -1683,14 +1683,14 @@ const joyEl=$('joy'),knob=joyEl.querySelector('i');
 if(!isTouch){joyEl.classList.add('hidden');$('joyHint').classList.add('hidden')}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
 cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}
-  if(e.pointerType!=='mouse'&&joy.id===null&&e.clientX<innerWidth*.5&&e.clientY>innerHeight*.22){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px';joyEl.classList.add('on');knob.style.transform='';$('joyHint').classList.add('hidden')}
+  if(e.pointerType!=='mouse'&&joy.id===null&&e.clientX<innerWidth*.45&&e.clientY>innerHeight*.3){joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;joy.x=joy.y=0;joyEl.style.left=e.clientX+'px';joyEl.style.top=e.clientY+'px';joyEl.classList.add('on');knob.style.transform='';$('joyHint').classList.add('hidden')}
   else{looks.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,t:performance.now()});if(looks.size===2){const [a,b]=[...looks.values()];pinch=Math.hypot(a.x-b.x,a.y-b.y)}}});
 cv.addEventListener('pointermove',e=>{
-  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;let L=Math.hypot(dx,dy);const R=62;if(L>R){const k=(L-R)/L;joy.ox+=dx*k;joy.oy+=dy*k;joyEl.style.left=joy.ox+'px';joyEl.style.top=joy.oy+'px';dx*=R/L;dy*=R/L;L=R}
-    const dz=.1,m=L/R,mm=m<dz?0:Math.min(1,(m-dz)/(1-dz)*1.08);const sc=L>0?mm/m:0;joy.x=dx/R*sc;joy.y=-dy/R*sc;knob.style.transform=`translate(${dx}px,${dy}px)`;return}
+  if(e.pointerId===joy.id){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const L=Math.hypot(dx,dy),R=56;if(L>R){dx*=R/L;dy*=R/L}joy.x=dx/R;joy.y=-dy/R;knob.style.transform=`translate(${dx}px,${dy}px)`;return}
   const l=looks.get(e.pointerId);if(!l)return;const dx=e.clientX-l.x,dy=e.clientY-l.y;l.x=e.clientX;l.y=e.clientY;
-  if(looks.size===1){cam.yaw-=dx*.0065;cam.pitch=clamp(cam.pitch+dy*.0045,-.15,1.25);cam.lastLook=performance.now()}
+  if(looks.size===1){const ad=Math.min(1,Math.hypot(dx,dy)/18);const k=.0042+.0022*ad;LOOK.y-=dx*k;LOOK.p+=dy*k*.75;cam.lastLook=performance.now()}
   else if(looks.size===2){const [a,b]=[...looks.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);if(pinch>0)cam.dist=clamp(cam.dist*pinch/d,2.5,16);pinch=d}});
+const LOOK={y:0,p:0};function lookTick(dt){if(!LOOK.y&&!LOOK.p)return;const f=1-Math.pow(.0005,dt);const ay=LOOK.y*f,ap=LOOK.p*f;cam.yaw+=ay;cam.pitch=clamp(cam.pitch+ap,-.15,1.25);LOOK.y-=ay;LOOK.p-=ap;if(Math.abs(LOOK.y)<1e-4)LOOK.y=0;if(Math.abs(LOOK.p)<1e-4)LOOK.p=0}
 function endPtr(e){
   if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;joyEl.classList.remove('on');knob.style.transform='';joyEl.style.left='';joyEl.style.top='';return}
   const l=looks.get(e.pointerId);if(!l)return;looks.delete(e.pointerId);pinch=0;
@@ -1708,12 +1708,12 @@ function updatePlayer(dt,t){
   if(keys.KeyW||keys.ArrowUp)iy+=1;if(keys.KeyS||keys.ArrowDown)iy-=1;if(keys.KeyA||keys.ArrowLeft)ix-=1;if(keys.KeyD||keys.ArrowRight)ix+=1;
   let m=Math.hypot(ix,iy);if(m>1){ix/=m;iy/=m;m=1}
   if(UI.p||!$('modal').classList.contains('hidden')){ix=iy=0;m=0}
-  const run=keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.96);
+  const run=keys.ShiftLeft||keys.ShiftRight||(joy.id!==null&&Math.hypot(joy.x,joy.y)>.92);
   if(PL.act){if(m>.35){PL.act=null;if(curAct&&curAct.a&&curAct.a._v)curAct.a._v.hold=0}else{ix=iy=0;m=0}}
   const fx=-Math.sin(cam.yaw),fz=-Math.cos(cam.yaw),rx=Math.cos(cam.yaw),rz=-Math.sin(cam.yaw);
   const mx=rx*ix+fx*iy,mz=rz*ix+fz*iy;
   const target=m*(run?5.8:2.9)*(S.carry?.85:1)*(S.buffDay===S.day?1.15:1);PL.spd=lerp(PL.spd,target,Math.min(1,dt*(target>PL.spd?6:10)));
-  if(m>.05){PL.h=angLerp(PL.h,Math.atan2(mz,mx),Math.min(1,dt*8));const mm=Math.hypot(mx,mz);let nx=PL.x+mx/mm*PL.spd*dt,nz=PL.z+mz/mm*PL.spd*dt;[nx,nz]=collide(nx,nz,.33,COL);const L=Math.hypot(nx,nz-10);if(L>235){nx*=235/L}PL.x=nx;PL.z=nz}
+  if(m>.05){PL.h=angLerp(PL.h,Math.atan2(mz,mx),Math.min(1,dt*11));const mm=Math.hypot(mx,mz);let nx=PL.x+mx/mm*PL.spd*dt,nz=PL.z+mz/mm*PL.spd*dt;[nx,nz]=collide(nx,nz,.33,COL);const L=Math.hypot(nx,nz-10);if(L>235){nx*=235/L}PL.x=nx;PL.z=nz}
   else if(PL.spd>.05){let nx=PL.x+Math.cos(PL.h)*PL.spd*dt,nz=PL.z+Math.sin(PL.h)*PL.spd*dt;[nx,nz]=collide(nx,nz,.33,COL);PL.x=nx;PL.z=nz}
   PL.R.g.position.set(PL.x,getH(PL.x,PL.z),PL.z);PL.R.g.rotation.y=-PL.h;
   let pose=PL.halayT>0?'halay':PL.act?PL.act.pose:(S.carry?(S.carry.k==='tahil'?'sack':'bale'):'');
@@ -3538,8 +3538,8 @@ const _updateTravel0=updateTravel;updateTravel=function(dt,t){_updateTravel0(dt,
  addCol(cx-3.1,cz-3.1,cx+3.1,cz+3.1,5);addCol(cx+1.8,cz-4,cx+3.2,cz-2.8,11)}
 /* ================= döngü ================= */
 let shT=0,last=performance.now(),hudT=0,saveT=0,sepT=0,miniT=0,actT=0,fpsT=0,fpsN=0,slow=0;
-function frame(now){
-  requestAnimationFrame(frame);
+let CAP=0,capOk=0;function frame(now){
+  requestAnimationFrame(frame);if(CAP&&now-last<CAP-2)return;
   const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;windU.value=t;
   sim(dt,true);
   updatePlayer(dt,t);
@@ -3551,17 +3551,17 @@ function frame(now){
     if(o.eggs){const n=Math.min(p.eggs,25),g=Math.min(p.geggs,5);let ni=0,gi=0;o.eggs.forEach((e,i)=>{if(i%6===5)e.visible=gi++<g;else e.visible=ni++<n})}}
   const ns=Math.min(24,Math.ceil(S.feed.tahil/25)),nb=Math.min(24,Math.ceil(S.feed.saman/40));ambarVis.sacks.forEach((s,i)=>s.visible=i<ns);ambarVis.bales.forEach((s,i)=>s.visible=i<nb);
   const sa=S.animals.find(a=>a.id===SEL);if(sa&&sa._v){ring.position.set(sa.x,.04,sa.z);ring.scale.setScalar(AT[sa.t].r*1.4);ring.material.opacity=.6+Math.sin(now/200)*.25}
-  updateCamera(dt);cullGrass(PL.x,PL.z);updateSky(t);updateExtras(dt,t);updateMore(dt,t);updateTown(dt,t);updateCars(dt,t);updateFuel(dt,t);updateMeat(dt,t);updateNames(dt);updateGuide(dt,t);updateTravel(dt,t);updateIcons();
+  lookTick(dt);updateCamera(dt);cullGrass(PL.x,PL.z);updateSky(t);updateExtras(dt,t);updateMore(dt,t);updateTown(dt,t);updateCars(dt,t);updateFuel(dt,t);updateMeat(dt,t);updateNames(dt);updateGuide(dt,t);updateTravel(dt,t);updateIcons();
   actT+=dt;if(actT>.1){actT=0;curAct=findAction()}updateActionUI();
   miniT+=dt;if(miniT>.1){miniT=0;drawMini(t)}
   hudT+=dt;if(hudT>.5){hudT=0;updateHUD();checkQuest();if(!pdown&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){if(UI.p)renderSheet();if(SEL)renderCard()}}
   saveT+=dt;if(saveT>5){saveT=0;save()}
   if(GFX<2&&renderer.shadowMap.enabled&&(++shT%2===0))renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);
-  fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=0;fpsN=0;
-    if(fps<40&&curPR>MINPR){curPR=Math.max(MINPR,curPR-.25);renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
+  fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(MOBILE){if(!CAP&&fps<47&&curPR<=MINPR+.3)CAP=33.3;else if(CAP&&fps>=29.5&&curPR>=MAXPR-.01&&++capOk>4){CAP=0;capOk=0}}
+    if(fps<(MOBILE?48:40)&&curPR>MINPR){curPR=Math.max(MINPR,curPR-(MOBILE?.15:.25));renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
     else if(fps>57&&curPR<MAXPR){curPR=Math.min(MAXPR,curPR+.25);renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
-    if(fps<(MOBILE?34:26)&&curPR<=MINPR&&sun.castShadow){if(++slow>=2){sun.castShadow=false;toast('⚙️ Oyun akıcı olsun diye gölgeler kapatıldı.')}}else slow=0}
+    if(fps<(MOBILE?40:26)&&curPR<=MINPR+.01&&sun.castShadow){if(++slow>=2){sun.castShadow=false;toast('⚙️ Oyun akıcı olsun diye gölgeler kapatıldı.')}}else slow=0}
 }
 
 /* ================= başlat ================= */
