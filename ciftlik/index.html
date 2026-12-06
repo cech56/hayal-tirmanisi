@@ -266,12 +266,12 @@ function save(){if(window.__nosave)return;
 
 /* ================= three kurulumu ================= */
 const MOBILE=matchMedia('(pointer:coarse)').matches;
-if(S.gfx===undefined)S.gfx=MOBILE?0:(S.quality===0?0:2);if(MOBILE&&!S.gfxv){S.gfxv=1;if(S.gfx===1)S.gfx=0}
+if(S.gfx===undefined)S.gfx=MOBILE?1:(S.quality===0?0:2);if(MOBILE&&(S.gfxv||0)<2){if(S.gfxv===1&&S.gfx===0)S.gfx=1;S.gfxv=2}
 let GROUND=null,GRASSMAT=null;const GFX=S.gfx,HQ=GFX>0; // 2: yüksek, 1: orta, 0: düşük
 function newMat(o={}){if(GFX>=2)return new THREE.MeshStandardMaterial(o);const p=Object.assign({},o);delete p.roughness;delete p.metalness;delete p.envMapIntensity;return new THREE.MeshLambertMaterial(p)}
 const renderer=new THREE.WebGLRenderer({antialias:GFX===2,powerPreference:'high-performance'});
 renderer.domElement.id='gl';
-const MAXPR=Math.min(devicePixelRatio||1,GFX===2?2:GFX===1?(MOBILE?1.15:1.5):1),MINPR=MOBILE?.7:Math.min(1,devicePixelRatio||1);let curPR=MAXPR;
+const MAXPR=Math.min(devicePixelRatio||1,GFX===2?2:GFX===1?1.5:1),MINPR=Math.min(1,devicePixelRatio||1);let curPR=MAXPR;
 renderer.setPixelRatio(curPR);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -280,13 +280,13 @@ renderer.shadowMap.enabled=HQ;renderer.shadowMap.type=THREE.PCFShadowMap;rendere
 document.body.prepend(renderer.domElement);
 const cv=renderer.domElement;
 const scene=new THREE.Scene();
-const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,MOBILE?520:900);
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,900);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 const MAXANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 
 const hemi=new THREE.HemisphereLight(0xdfeeff,0x4a5a26,.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d6,2.4);sun.castShadow=HQ;
-sun.shadow.mapSize.set(GFX===2?2048:MOBILE?768:1024,GFX===2?2048:MOBILE?768:1024);const sc=sun.shadow.camera;sc.left=-24;sc.right=24;sc.top=24;sc.bottom=-24;sc.near=5;sc.far=160;
+sun.shadow.mapSize.set(GFX===2?2048:1024,GFX===2?2048:1024);const sc=sun.shadow.camera;const SR=MOBILE?18:24;sc.left=-SR;sc.right=SR;sc.top=SR;sc.bottom=-SR;sc.near=5;sc.far=160;
 sun.shadow.bias=-.0005;sun.shadow.normalBias=.035;
 scene.add(sun,sun.target);
 scene.fog=new THREE.Fog(0xcfe3ef,150,480);
@@ -389,7 +389,7 @@ const inTown=(x,z,p=0)=>x>TWN.x0-p&&x<TWN.x1+p&&z>TWN.z0+2-p&&z<TWN.z1+p;
 function townD(x,z){const dx=Math.max(TWN.x0-x,0,x-TWN.x1),dz=Math.max(TWN.z0-z,0,z-TWN.z1);return Math.hypot(dx,dz)}
 function wild(x,z){return !(x>0&&x<26&&z>88&&z<110)&&townD(x,z)>6&&Math.hypot(x-POND.x,z-POND.z)>POND.r+3&&Math.hypot(x-VC.x,z-VC.z)>40&&!(x>14&&x<38&&z>38&&z<60)&&Math.hypot(x-YC.x,z-YC.z)>32&&yRoad(x,z)[0]>5}
 {
-  const SZ=560,SEG=MOBILE?100:140,geo=new THREE.PlaneGeometry(SZ,SZ,SEG,SEG);geo.rotateX(-Math.PI/2);
+  const SZ=560,SEG=140,geo=new THREE.PlaneGeometry(SZ,SZ,SEG,SEG);geo.rotateX(-Math.PI/2);
   const pos=geo.attributes.position,col=[];const c=new THREE.Color(),g1=new THREE.Color('#5f9238'),g2=new THREE.Color('#86b04c'),g3=new THREE.Color('#4a7a2e'),dirt=new THREE.Color('#8a6a45'),dirt2=new THREE.Color('#a88a60'),dry=new THREE.Color('#a3ac58'),soil=new THREE.Color('#6e5136');
   for(let i=0;i<pos.count;i++){
     const x=pos.getX(i),z=pos.getZ(i);const y=getH(x,z);pos.setY(i,y);
@@ -747,7 +747,7 @@ const mandSign=new THREE.Group();
  for(let i=0;i<14;i++){const a=rand(6.3),r=rand(24,34);const x=YC.x+Math.cos(a)*r,z=YC.z+Math.sin(a)*r*.85;if(yRoad(x,z)[0]<6)continue;const g=new THREE.Group();part(G.cyl,M('#4a3a2a'),.18,1.6,.18,0,.8,0,g);for(let k=0;k<4;k++)part(G.cone,M('#2c4a2a',.9,{flatShading:true}),1.4-k*.28,1.5,1.4-k*.28,0,1.6+k*.9,0,g);g.position.set(x,yg(x,z)-.1,z);g.scale.setScalar(rand(1,1.5));g.traverse(o=>{if(o.isMesh)o.castShadow=true});scene.add(g)}}
 
 /* ================= rüzgarlı çimen ve buğday ================= */
-const GRASS=[];const GRASS_D=[MOBILE?28:34,48,70];
+const GRASS=[];const GRASS_D=[34,48,70];
 function cullGrass(px,pz){const D=GRASS_D[GFX];for(const g of GRASS){const c=g.userData.c;g.visible=Math.abs(c[0]-px)<D&&Math.abs(c[1]-pz)<D}}
 const windU={value:0};
 function windMat(){const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true});m.onBeforeCompile=sh=>{sh.uniforms.uT=windU;sh.vertexShader='uniform float uT;\n'+sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
@@ -757,7 +757,7 @@ function bladeGeo(n,hgt,wd){const v=[],c=[];for(let k=0;k<n;k++){const a=k*Math.
   const tx=ox+Math.cos(a)*lean,tz=oz+Math.sin(a)*lean;v.push(ox-px,0,oz-pz,ox+px,0,oz+pz,tx,h,tz);c.push(.35,.4,.3,.35,.4,.3,1,1,1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.computeVertexNormals();return g}
 {
-  const N=[5000,MOBILE?8000:12000,20000][GFX];const gGeo=bladeGeo(GFX===2?5:4,.42,.05),gMat=windMat();GRASSMAT=gMat;const cells=new Map();const CS=16;
+  const N=[5000,12000,20000][GFX];const gGeo=bladeGeo(GFX===2?5:4,.42,.05),gMat=windMat();GRASSMAT=gMat;const cells=new Map();const CS=16;
   const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),p=new THREE.Vector3(),c=new THREE.Color();let n=0,tries=0;
   while(n<N&&tries<N*6){tries++;const u=Math.random();let cx=0,cz=6,R0=85;if(u<.16){cx=VC.x;cz=VC.z;R0=40}else if(u<.28){cx=YC.x;cz=YC.z;R0=30}const r=Math.sqrt(Math.random())*R0,a=rand(Math.PI*2),x=cx+Math.cos(a)*r,z=cz+Math.sin(a)*r;
     if(inTown(x,z,1)||(x>2&&x<24&&z>90&&z<109)||Math.hypot(x-VC.x,z-VC.z)<10||Math.hypot(x-POND.x,z-POND.z)<POND.r+.3)continue;
@@ -1724,9 +1724,10 @@ function updatePlayer(dt,t){
   if(m>.2&&performance.now()-cam.lastLook>1600&&iy>-.3){const behind=Math.atan2(-Math.cos(PL.h),-Math.sin(PL.h));cam.yaw=angLerp(cam.yaw,behind,Math.min(1,dt*.9*Math.abs(iy)))}
 }
 let inside=null;
+const _camTgt=new THREE.Vector3(),_sunDir=new THREE.Vector3(),_sunD2=new THREE.Vector3();
 function updateCamera(dt){
   inside=null;for(const b of BUILDINGS){const isIn=bInside(b.B,PL.x,PL.z,-.05);b.roof.visible=!(isIn&&b.porch);if(isIn&&!b.porch)inside=b}
-  const tgt=new THREE.Vector3(PL.x,getH(PL.x,PL.z)+1.55,PL.z);
+  const tgt=_camTgt.set(PL.x,getH(PL.x,PL.z)+1.55,PL.z);
   let pitch=cam.pitch,dist=cam.dist;if(inside){pitch=clamp(pitch,.08,.5);dist=Math.min(dist,4.2)}
   const at=p=>{const cp=Math.cos(p);return new THREE.Vector3(tgt.x+Math.sin(cam.yaw)*cp*dist,tgt.y+Math.sin(p)*dist,tgt.z+Math.cos(cam.yaw)*cp*dist)};
   let des=at(pitch);
@@ -1748,7 +1749,8 @@ function updateCamera(dt){
 const tmpV=new THREE.Vector3();
 const penIcons={};
 function iconEl(html,cls){const el=document.createElement('div');el.className='ic '+(cls||'');el.innerHTML=html;$('icons').appendChild(el);return el}
-function project(p,el){tmpV.copy(p).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.2||Math.abs(tmpV.y)>1.2){el.style.display='none';return false}el.style.display='';el.style.transform=`translate(${(tmpV.x*.5+.5)*innerWidth}px,${(-tmpV.y*.5+.5)*innerHeight}px) translate(-50%,-100%)`;return true}
+function project(p,el){tmpV.copy(p).project(camera);if(tmpV.z>1||Math.abs(tmpV.x)>1.2||Math.abs(tmpV.y)>1.2){if(el._v!==0){el.style.display='none';el._v=0}return false}if(el._v!==1){el.style.display='';el._v=1}
+  const x=Math.round((tmpV.x*.5+.5)*innerWidth),y=Math.round((-tmpV.y*.5+.5)*innerHeight);if(el._x!==x||el._y!==y){el._x=x;el._y=y;el.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-100%)`}return true}
 function animalIcon(a){if(a.sick)return['🤒','warn'];if(a.rd)return['🥛',''];if(a.wr)return['✂️',''];if(a.hu<25)return['🌾','warn'];if(a.th<25)return['💧','warn'];return null}
 const pv=new THREE.Vector3();
 function updateIcons(){
@@ -1820,13 +1822,13 @@ const C={dTop:new THREE.Color('#3f80cf'),dBot:new THREE.Color('#cfe4f1'),sTop:ne
 const cT=new THREE.Color(),cB=new THREE.Color();
 function updateSky(t){
   const h=hour();let a;if(h>=6&&h<=20)a=(h-6)/14*Math.PI;else{const hh=h<6?h+24:h;a=Math.PI+(hh-20)/10*Math.PI}
-  const e=Math.sin(a);const dir=new THREE.Vector3(Math.cos(a)*.85,Math.max(e,-.3),-.45).normalize();
+  const e=Math.sin(a);const dir=_sunDir.set(Math.cos(a)*.85,Math.max(e,-.3),-.45).normalize();
   const day=smooth(0,.22,e),dusk=smooth(-.14,.04,e);
   cT.copy(C.nTop).lerp(C.sTop,dusk).lerp(C.dTop,day);cB.copy(C.nBot).lerp(C.sBot,dusk).lerp(C.dBot,day);
   skyU.top.value.copy(cT);skyU.bot.value.copy(cB);skyU.sunDir.value.copy(e>-.05?dir:dir.clone().negate());skyU.glow.value=e>-.05?1:.15;
   skyU.sunCol.value.setRGB(1,lerp(.55,.92,day),lerp(.3,.8,day));
   scene.fog.color.copy(cB);renderer.setClearColor(cB);
-  const lt=PL.R.g.position;const sd=e>0?dir:new THREE.Vector3(-dir.x,.7,-dir.z).normalize();
+  const lt=PL.R.g.position;const sd=e>0?dir:_sunD2.set(-dir.x,.7,-dir.z).normalize();
   sun.position.set(lt.x+sd.x*70,sd.y*70+lt.y,lt.z+sd.z*70);sun.target.position.copy(lt);
   if(e>0){sun.intensity=(GFX>=2?2.75:2.75)*smooth(-.03,.15,e);sun.color.setRGB(1,lerp(.62,.95,day),lerp(.42,.85,day))}else{sun.intensity=.4*smooth(0,-.2,e);sun.color.setRGB(.6,.7,1)}
   hemi.intensity=lerp(.5,GFX>=2?.6:.7,dusk*.35+day*.65);hemi.color.setRGB(lerp(.5,.78,day),lerp(.6,.86,day),lerp(.95,1,day));
@@ -3536,10 +3538,14 @@ const _updateTravel0=updateTravel;updateTravel=function(dt,t){_updateTravel0(dt,
  const sg=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.5),bigSign(['KÖY CAMİİ'],'#2b5d3a','#f4e9c8',2.4,.5));sg.position.set(0,3.35,3.07);g.add(sg);
  g.position.set(cx,gy,cz);g.rotation.y=Math.PI/2;g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g);g.userData._zf=1;g.userData._static=1;
  addCol(cx-3.1,cz-3.1,cx+3.1,cz+3.1,5);addCol(cx+1.8,cz-4,cx+3.2,cz-2.8,11)}
+/* --- shader'ları baştan hazırla: yeni bir yere bakınca takılma olmasın --- */
+function precompile(){const m=camera.layers.mask;camera.layers.enableAll();try{renderer.compile(scene,camera)}catch(e){}camera.layers.mask=m}
+setTimeout(precompile,300);
+{const _gl0=onGLReady;onGLReady=function(){_gl0();setTimeout(precompile,100)}}
 /* ================= döngü ================= */
 let shT=0,last=performance.now(),hudT=0,saveT=0,sepT=0,miniT=0,actT=0,fpsT=0,fpsN=0,slow=0;
-let CAP=0,capOk=0;function frame(now){
-  requestAnimationFrame(frame);if(CAP&&now-last<CAP-2)return;
+let prT=0,lowN=0,hiN=0,prDown=0;function frame(now){
+  requestAnimationFrame(frame);
   const dt=Math.min(.1,(now-last)/1000);last=now;const t=now/1000;windU.value=t;
   sim(dt,true);
   updatePlayer(dt,t);
@@ -3556,12 +3562,13 @@ let CAP=0,capOk=0;function frame(now){
   miniT+=dt;if(miniT>.1){miniT=0;drawMini(t)}
   hudT+=dt;if(hudT>.5){hudT=0;updateHUD();checkQuest();if(!pdown&&!(document.activeElement&&document.activeElement.tagName==='INPUT')){if(UI.p)renderSheet();if(SEL)renderCard()}}
   saveT+=dt;if(saveT>5){saveT=0;save()}
-  if(GFX<2&&renderer.shadowMap.enabled&&(++shT%2===0))renderer.shadowMap.needsUpdate=true;
+  if(GFX<2&&renderer.shadowMap.enabled)renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera);
-  fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=0;fpsN=0;if(MOBILE){if(!CAP&&fps<47&&curPR<=MINPR+.3)CAP=33.3;else if(CAP&&fps>=29.5&&curPR>=MAXPR-.01&&++capOk>4){CAP=0;capOk=0}}
-    if(fps<(MOBILE?48:40)&&curPR>MINPR){curPR=Math.max(MINPR,curPR-(MOBILE?.15:.25));renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
-    else if(fps>57&&curPR<MAXPR){curPR=Math.min(MAXPR,curPR+.25);renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
-    if(fps<(MOBILE?40:26)&&curPR<=MINPR+.01&&sun.castShadow){if(++slow>=2){sun.castShadow=false;toast('⚙️ Oyun akıcı olsun diye gölgeler kapatıldı.')}}else slow=0}
+  fpsT+=dt;fpsN++;if(fpsT>2){const fps=fpsN/fpsT;fpsT=0;fpsN=0;
+    prT+=2;if(fps<34)lowN++;else lowN=0;if(fps>58)hiN++;else hiN=0;
+    if(lowN>=2&&curPR>MINPR&&prT>6){prT=0;lowN=0;prDown++;curPR=Math.max(MINPR,curPR-.25);renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
+    else if(hiN>=10&&curPR<MAXPR&&prDown<2&&prT>20){prT=0;hiN=0;curPR=Math.min(MAXPR,curPR+.25);renderer.setPixelRatio(curPR);renderer.setSize(innerWidth,innerHeight)}
+    if(fps<26&&curPR<=MINPR&&sun.castShadow){if(++slow>=2){sun.castShadow=false;toast('⚙️ Oyun akıcı olsun diye gölgeler kapatıldı.')}}else slow=0}
 }
 
 /* ================= başlat ================= */
