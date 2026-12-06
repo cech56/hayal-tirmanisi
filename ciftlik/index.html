@@ -62,8 +62,8 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 @keyframes sup{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}
 .sh-head{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px;font-size:18px;font-weight:800}
 .x{width:34px;height:34px;border-radius:50%;background:var(--bar-bg);font-size:16px;font-weight:700;flex:none}
-.tabs{display:flex;gap:6px;padding:2px 16px 8px;overflow-x:auto}
-.tabs button{padding:7px 14px;border-radius:999px;background:var(--bar-bg);font-weight:700;font-size:13.5px;white-space:nowrap}
+.tabs{display:flex;gap:8px;padding:4px 16px 10px;overflow-x:auto;flex-shrink:0;min-height:56px;align-items:center}
+.tabs button{padding:11px 18px;min-height:44px;border-radius:999px;background:var(--bar-bg);color:var(--ink,inherit);font-weight:800;font-size:15px;white-space:nowrap;flex-shrink:0}
 .tabs button.on{background:var(--accent);color:var(--accent-ink)}
 .body{overflow-y:auto;padding:4px 16px 16px;-webkit-overflow-scrolling:touch}
 .item{display:flex;gap:10px;align-items:center;padding:10px;border-radius:14px;background:var(--panel2);margin-bottom:8px}
@@ -1563,7 +1563,7 @@ function closeSheet(){UI.p=null;UI.boost=false;$('sheet').classList.add('hidden'
 function tabs(list){return list.map(([k,l])=>`<button class="${UI.tab===k?'on':''}" data-act="tab" data-t="${k}">${l}</button>`).join('')}
 function renderSheet(){
   const p=UI.p;let title='',tb='',body='';
-  if(p==='market'){title=UI.boost?'🎪 Panayır Tezgâhı':'🏪 Köy Pazarı';tb=UI.boost?'':tabs([['animals','🐄 Hayvan'],['feed','🌾 Yem'],['sell','💰 Ürün sat']]);
+  if(p==='market'){title=UI.boost?'🎪 Panayır Tezgâhı':'🏪 Köy Pazarı';tb=UI.boost?'':tabs([['sell','💰 Ürün sat'],['animals','🐄 Hayvan al'],['feed','🌾 Yem']]);
     if(UI.tab==='animals'){body=`<small style="display:block;color:var(--muted);margin:0 2px 8px">Aldığın hayvan kendi bölmesine teslim edilir.</small>`+SHOP.map(t=>{const d=AT[t],pid=d.pen,un=S.pens[pid].un,full=penCount(pid)>=penCap(pid);
       const why=!un?`<small class="bad">🔒 Önce ${PENS[pid].ad} satın alınmalı</small>`:full?`<small class="bad">${PENS[pid].ad} dolu (${penCount(pid)}/${penCap(pid)})</small>`:'';
       const dis=!un||full;return `<div class="item" style="flex-wrap:wrap"><div class="ie">${d.e}</div><div class="ib"><b>${d.erkek?(d.disi||d.ad)+' / '+d.erkek:d.ad}${d.genc?' <small style="display:inline">(yavru)</small>':''}</b><small>${PENS[pid].ad} · ${d.bilgi}</small>${why}</div>${d.erkek?`<div style="display:flex;flex-direction:column;gap:4px"><button class="btn" data-act="buy" data-t="${t}" data-s="d" ${dis||S.money<aPrice(t,'d')?'disabled':''}>♀ ${tl(aPrice(t,'d'))}</button><button class="btn alt" data-act="buy" data-t="${t}" data-s="e" ${dis||S.money<aPrice(t,'e')?'disabled':''}>♂ ${tl(aPrice(t,'e'))}</button></div>`:`<button class="btn" data-act="buy" data-t="${t}" ${dis||S.money<aPrice(t)?'disabled':''}>${tl(aPrice(t))}</button>`}</div>`}).join('')}
@@ -1614,7 +1614,7 @@ function modal(html){$('modal').innerHTML=`<div class="mbox">${html}</div>`;$('m
 function closeModal(){$('modal').classList.add('hidden')}
 const isTouch=matchMedia('(pointer:coarse)').matches;
 function welcome(){modal(`<h2>⛰️ Bizim Yayla'ya hoş geldin!</h2><p>Kendi çiftliğindesin. Cebinde <b>${tl(S.money)}</b>, bir kümes ve ambarda bir çuval tahıl var.</p>
-<div class="item" style="display:block;background:#fff6d8"><b>🎯 İlk görevin ekranın üstünde yazar.</b><small style="display:block">Gideceğin yerde <b>sarı ok ve ışık sütunu</b> belirir, ekranın dışındaysa kenarda yön oku çıkar. Altındaki 💡 ipucu ne yapacağını söyler.</small></div>
+<div class="item" style="display:block;background:#fff6d8;color:#3b2c10"><b style="color:#3b2c10">🎯 İlk görevin ekranın üstünde yazar.</b><small style="display:block;color:#5a4520">Gideceğin yer ekranın dışındaysa kenarda <b>sarı yön oku</b> çıkar, kaç metre kaldığını gösterir. Altındaki 💡 ipucu ne yapacağını söyler.</small></div>
 <div style="display:flex;justify-content:space-between;text-align:center;margin:10px 0;font-size:13px;font-weight:700"><div>🐔<br>Pazardan<br>tavuk al</div><div>➜</div><div>🌾<br>Yemliğe<br>yem dök</div><div>➜</div><div>🥚<br>Yumurta<br>topla</div><div>➜</div><div>💰<br>Pazarda<br>sat</div></div>
 <p style="font-size:13px">Sonra koyunlar, inekler, köy düğünleri, yayla, şehir, arabalar ve çok daha fazlası seni bekliyor.</p>
 <p style="color:var(--muted);font-size:13px">${isTouch?'Sol tarafta parmağını sürükleyerek yürü (sonuna kadar itersen koşarsın). Sağ tarafı sürükleyerek etrafına bak, iki parmakla yaklaş. Sağ alttaki büyük düğme etkileşim düğmen.':'WASD ya da ok tuşlarıyla yürü, Shift ile koş, E ya da Boşluk ile etkileşim, fareyle sürükleyip etrafına bak, tekerlekle yaklaş.'} Sağ üstteki harita görevin yerini gösterir. Akşam evine gidip uyuyabilirsin.</p>
