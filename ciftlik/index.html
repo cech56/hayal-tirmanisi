@@ -3462,7 +3462,7 @@ function dogTarget(){const now=performance.now()/1000,pd=Math.hypot(PL.x-KUL.x,P
   if(now>DOG.nextVisit){DOG.nextVisit=now+rand(150,260);if(pd<40&&!busy&&!PL.ride&&dogAdult()&&!DOG.stay){DOG.follow=now+22;toast(`🐕 ${S.dog.n} seni görmeye geldi! Yanına gidip okşayabilirsin.`)}}
   if(!DOG.hwT||now>DOG.hwT){DOG.hwT=now+rand(6,14);DOG.hwA=rand(-1.2,1.2);DOG.hwR=Math.random()<.6?0:rand(.5,2.2)}
   const [x,z]=homePt();return [x,z,'home']}
-function callDog(){DOG.stay=1;play('bark',DOG.x,DOG.z);toast(`📣 "${S.dog.n}, gel oğlum!" Artık yanından ayrılmaz. Göndermek için yanındayken "Kulübene git" de.`)}
+function callDog(){DOG.stay=1;play('bark',DOG.x,DOG.z);toast(`📣 "${S.dog.n}, gel oğlum!" Artık yanından ayrılmaz. Göndermek için sağ üstteki köpek düğmesine bas.`)}
 function sendDog(){DOG.stay=0;DOG.follow=0;DOG.nextVisit=performance.now()/1000+rand(150,260);toast(`🏠 ${S.dog.n} kuyruğunu sallayarak kulübesine gitti.`)}
 /* --- şehir uzaktan görünmesin --- */
 const TOWNM=scene.children.filter(o=>o.isMesh&&o.userData.town);let townShown=true;
