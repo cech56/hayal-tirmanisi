@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .chip.money{color:#2e6b1e;font-size:16px}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .chip.money{color:#9be07a}}
 :root[data-theme="dark"] .chip.money{color:#9be07a}
+#dogBtn{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 214px);z-index:6;width:112px;text-align:center;padding:8px 0;font-size:13px;font-weight:800;pointer-events:auto}
 #phoneBtn{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:calc(env(safe-area-inset-top,0px) + 172px);z-index:6;width:112px;text-align:center;padding:8px 0;font-size:14px;font-weight:800}
 #hQuest{display:inline-block;margin-top:6px;white-space:normal;max-width:calc(100% - 128px);font-weight:600;font-size:13px;border-radius:14px}
 #hQuest small{color:var(--muted);font-weight:500}
@@ -122,6 +123,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
  #hud{padding-top:calc(env(safe-area-inset-top,0px) + 6px)}
  #mini{width:86px;height:86px;top:calc(env(safe-area-inset-top,0px) + 8px);right:max(10px,env(safe-area-inset-right,0px))}
  #phoneBtn{top:calc(env(safe-area-inset-top,0px) + 102px);width:86px;font-size:12.5px;padding:6px 0}
+ #dogBtn{top:calc(env(safe-area-inset-top,0px) + 140px);width:86px;font-size:12px;padding:6px 0}
  #hud .chip{font-size:13px;padding:5px 10px}
  #hQuest{max-width:min(46vw,460px);font-size:12.5px}
  #alerts{max-width:min(40vw,360px)}
@@ -151,7 +153,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <div class="chip" id="hQuest" data-act="quests"></div>
   <div id="alerts"></div>
 </div>
-<canvas id="mini" width="224" height="224"></canvas><button class="chip" id="phoneBtn" data-act="phone">📱 Telefon</button>
+<canvas id="mini" width="224" height="224"></canvas><button class="chip" id="phoneBtn" data-act="phone">📱 Telefon</button><button class="chip hidden" id="dogBtn"></button>
 <div id="icons"></div>
 <div id="toasts"></div>
 <div id="joy"><i></i></div><div id="joyHint">Yürümek için sürükle</div>
@@ -1006,7 +1008,7 @@ const APTS2=[{id:'cinar2',ad:'Kardelen Apartmanı',x0:-52,x1:-40,z0:170.5,z1:179
  for(let z=146;z<162;z+=12){lamp(-61.8,z,Math.PI);lamp(51.8,z,0)}for(let x=-56;x<50;x+=14)if(Math.abs(x-TWN.AV)>6)lamp(x,161.6,Math.PI/2);for(const x of[-58,-50,42,49])lamp(x,143.6,-Math.PI/2);
  // yön tabelaları
  const blue=(lines,w,h,x,y,z,ry)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),bigSign(lines,'#1d4fa3','#ffffff',w,h,{border:'#ffffff'}));m.position.set(x,y,z);m.rotation.y=ry;g.add(m);part(G.cyl,M('#8a8d92',.4,{metalness:.6}),.06,y,.06,x,y/2,z,g)};
- blue(['ÇEVRE YOLU',['⬅ Cami · Okul      Benzinlik · Park ➜',.5]],3,.9,TWN.AV+5.6,2.6,156,Math.PI);blue(['⬆ MERKEZ',['Çarşı · Saat Kulesi',.5]],2.2,.8,-62,2.4,145.4,Math.PI/2);blue(['⬆ MERKEZ',['Çarşı · Saat Kulesi',.5]],2.2,.8,52,2.4,133.2,-Math.PI/2);
+
  // --- CAMİ ---
  {const cx=-54,cz=152.5,st=M('#e9e1d2',.85),lead=M('#7f8890',.45,{metalness:.5}),gold=M('#d4af37',.3,{metalness:.9});TOWNB.push({x0:-61,x1:-47,z0:146,z1:159});BLD.push([-61,-47,146,159]);
   part(G.box,st,12,6.5,11,cx,3.25,cz,g);part(G.box,M('#d8cfbe',.9),12.4,.4,11.4,cx,6.6,cz,g);part(G.cyl,st,4.2,1.6,4.2,cx,7.6,cz,g);
@@ -1073,7 +1075,7 @@ const FACT={x0:26,x1:42,z0:184,z1:198,bay:[24.2,193]};
  const s3=new THREE.Mesh(new THREE.PlaneGeometry(2.4,.6),bigSign(['🥛 SÜT KABUL'],'#f2c014','#1a1a1a',2.4,.6));s3.position.set(o.x0-.08,3.9,o.bay[1]);s3.rotation.y=-Math.PI/2;g.add(s3);
  // bağlantı yolu ve tabela
  ribbon([[o.x0-1.5,166.5],[o.x0-1.5,o.bay[1]+2]],5,newMat({map:roadTex('asf'),roughness:.95}),.07,6);
- const b=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.8),bigSign(['SÜT FABRİKASI ➜',['Süt kabul · Tanker girişi',.5]],'#1d4fa3','#ffffff',2.6,.8,{border:'#ffffff'}));b.position.set(o.x0+1.5,2.5,165.6);b.rotation.y=0;g.add(b);part(G.cyl,M('#8a8d92',.4,{metalness:.6}),.06,2.5,.06,o.x0+1.5,1.25,165.5,g)}
+}
 /* ---- kasap ve hayvan pazarı (şehrin güney ucu) ---- */
 const KASAP={x0:43,x1:53,z0:171,z1:179,face:'n',col:'#f3e6e0',fl:1};
 const HPZ={x0:-16,x1:6,z0:171,z1:180,gate:-5};
@@ -3461,7 +3463,7 @@ function dogTarget(){const now=performance.now()/1000,pd=Math.hypot(PL.x-KUL.x,P
   if(!DOG.hwT||now>DOG.hwT){DOG.hwT=now+rand(6,14);DOG.hwA=rand(-1.2,1.2);DOG.hwR=Math.random()<.6?0:rand(.5,2.2)}
   const [x,z]=homePt();return [x,z,'home']}
 function callDog(){DOG.stay=1;play('bark',DOG.x,DOG.z);toast(`📣 "${S.dog.n}, gel oğlum!" Artık yanından ayrılmaz. Göndermek için yanındayken "Kulübene git" de.`)}
-function sendDog(){DOG.stay=0;DOG.follow=0;toast(`🏠 ${S.dog.n} kuyruğunu sallayarak kulübesine gitti.`)}
+function sendDog(){DOG.stay=0;DOG.follow=0;DOG.nextVisit=performance.now()/1000+rand(150,260);toast(`🏠 ${S.dog.n} kuyruğunu sallayarak kulübesine gitti.`)}
 /* --- şehir uzaktan görünmesin --- */
 const TOWNM=scene.children.filter(o=>o.isMesh&&o.userData.town);let townShown=true;
 let townVis=function(){const show=townD(PL.x,PL.z)<58||CUT.on&&CUT.to===1;if(show===townShown)return;townShown=show;for(const m of TOWNM)m.visible=show}
@@ -3484,8 +3486,7 @@ let cutTick=function(dt){if(!CUT.on)return;const f=$('fade');CUT.t+=dt;
 const _updatePlayer2=updatePlayer;updatePlayer=function(dt,t){if(CUT.on){PL.R.g.visible=false;return}return _updatePlayer2(dt,t)};
 const _findAction2=findAction;findAction=function(){if(CUT.on)return null;return _findAction2()};
 /* --- eylemler ve döngü --- */
-function travelActions(C,px,pz){if(!S.dog||!DOG.R||PL.carD)return;const dd=Math.hypot(DOG.x-px,DOG.z-pz),pk=Math.hypot(px-KUL.x,pz-KUL.z);
-  if(DOG.stay){if(dd<4)C(dd,4,{i:'🏠',l:`${S.dog.n}, kulübene git`,run:sendDog},-.3)}else if(dd>9&&!(DOG.follow>performance.now()/1000))C(0,1,{i:'📣',l:`${S.dog.n}'ı çağır`,run:callDog},3.2)}
+function travelActions(C,px,pz){}
 function updateTravel(dt,t){KUL.g.visible=!!S.dog;if(S.dog)kulPlate();townVis();cutTick(dt)}
 /* =====================================================================
    İKİ AYRI DÜNYA: çiftlik/köy (katman 1) ve şehir (katman 2). Aradaki yol kapalı.
@@ -3545,6 +3546,12 @@ const _updateTravel0=updateTravel;updateTravel=function(dt,t){_updateTravel0(dt,
 function precompile(){const m=camera.layers.mask;camera.layers.enableAll();try{renderer.compile(scene,camera)}catch(e){}camera.layers.mask=m}
 setTimeout(precompile,300);
 {const _gl0=onGLReady;onGLReady=function(){_gl0();setTimeout(precompile,100)}}
+
+/* --- köpek düğmesi (ekranda sabit): çağır / kulübene gönder --- */
+$('dogBtn').addEventListener('click',e=>{e.stopPropagation();if(!S.dog)return;if(DOG.stay)sendDog();else callDog();dogBtnT=9});
+let dogBtnT=9;function dogBtnTick(dt){dogBtnT+=dt;if(dogBtnT<.3)return;dogBtnT=0;const b=$('dogBtn');const show=!!(S.dog&&DOG.R&&dogAdult()&&PL.z<ZB&&!CUT.on);b.classList.toggle('hidden',!show);if(!show)return;
+  const h=DOG.stay?`🏠 ${esc(S.dog.n)}: Kulübene`:`📣 ${esc(S.dog.n)}: Gel`;if(b._h!==h){b._h=h;b.innerHTML=h}}
+{const _ut=updateTravel;updateTravel=function(dt,t){_ut(dt,t);dogBtnTick(dt)}}
 /* ================= döngü ================= */
 let shT=0,last=performance.now(),hudT=0,saveT=0,sepT=0,miniT=0,actT=0,fpsT=0,fpsN=0,slow=0;
 let prT=0,lowN=0,hiN=0,prDown=0;function frame(now){
